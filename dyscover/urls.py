@@ -14,11 +14,17 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+# dyscover/urls.py
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
+from django.http import HttpResponse
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("", lambda r: HttpResponse("Dyscover API root. Visit /admin or /api/"), name="root"),
+    path("api/accounts/", include("accounts.urls")),  
     path("api/core/", include("core.urls")),
+    # if you still forward root to React dev in dev:
+    path("", RedirectView.as_view(url="http://localhost:5173/", permanent=False)),
 ]
-

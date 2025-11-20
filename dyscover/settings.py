@@ -38,13 +38,17 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # third-party
-    "rest_framework",
-    "corsheaders",
 
-    # local
-    "core",
+    # legacy app
+    'core',
+
+    # new modular apps
+    'accounts',
+    'assessments',
+    'students',
+    'ml_inference',
 ]
+
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
