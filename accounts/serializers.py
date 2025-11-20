@@ -1,52 +1,44 @@
 # accounts/serializers.py
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth.password_validation import validate_password
+from students.models import Child  # adjust import path if child model is elsewhere
 
 User = get_user_model()
 
+class ChildSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Child
+        fields = ("id","name","age","grade","school")
+
 class RegisterSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, min_length=8)
-    # optional child info - will attempt to create a child if provided
-    child = serializers.DictField(child=serializers.CharField(), required=False)
+    password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
+    password2 = serializers.CharField(write_only=True, required=True)
+    child = ChildSerializer(required=False)
 
     class Meta:
         model = User
-        # adapt these fields if your User uses username/email differently
-        fields = ("id", "username", "first_name", "last_name", "email", "password", "child")
+        fields = ("id", "username", "email", "first_name", "last_name", "password", "password2", "role", "child")
+        read_only_fields = ("id",)
+
+    def validate(self, attrs):
+        if attrs.get("password") != attrs.get("password2"):
+            raise serializers.ValidationError({"password": "Password fields didn't match."})
+        return attrs
 
     def create(self, validated_data):
         child_data = validated_data.pop("child", None)
+        validated_data.pop("password2", None)
         password = validated_data.pop("password")
         user = User.objects.create(**validated_data)
         user.set_password(password)
         user.save()
-
-        # Try to create a Child model instance if available.
         if child_data:
-            try:
-                # primary try: students app (if/when you move Child model)
-                from students.models import Child as ChildModel
-            except Exception:
-                try:
-                    from core.models import Child as ChildModel
-                except Exception:
-                    ChildModel = None
-
-            if ChildModel:
-                # map keys if they differ; expect keys: name, age, grade, school
-                # convert age if present
-                if "age" in child_data:
-                    try:
-                        child_data["age"] = int(child_data["age"])
-                    except Exception:
-                        pass
-                ChildModel.objects.create(parent=user, **child_data)
-
+            # create a child and link to parent if Child model exists
+            Child.objects.create(parent=user, **child_data)
         return user
 
-
-class RegisterResponseSerializer(serializers.Serializer):
-    user = RegisterSerializer()
-    access = serializers.CharField()
-    refresh = serializers.CharField()
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ("id","username","email","first_name","last_name","role")

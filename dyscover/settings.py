@@ -12,6 +12,20 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+from dotenv import load_dotenv
+import os
+from django.core.exceptions import ImproperlyConfigured
+
+def get_env_var(name: str):
+    val = os.getenv(name)
+    if val is None:
+        raise ImproperlyConfigured(f"Set the {name} environment variable")
+    return val
+
+# Try .env first if you want local dev convenience (python-dotenv)
+# optional: from dotenv import load_dotenv; load_dotenv()
+
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or get_env_var("DJANGO_SECRET_KEY")
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,8 +34,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-jm1ou_72l%hgc*52sldp=j9kou&wsx&!ph&f-&nr0x7&b34%k8'
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -138,7 +151,8 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 # Tell Django to use our custom user model (with 'role')
-AUTH_USER_MODEL = "core.User"
+AUTH_USER_MODEL = "accounts.User"
+
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
@@ -147,8 +161,9 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
-    ),
+    )
 }
+
 
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),

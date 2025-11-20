@@ -25,6 +25,8 @@ urlpatterns = [
     path("", lambda r: HttpResponse("Dyscover API root. Visit /admin or /api/"), name="root"),
     path("api/accounts/", include("accounts.urls")),  
     path("api/core/", include("core.urls")),
+    path("api/students/", include("students.urls")),  # if present
+    path("api/assessments/", include("assessments.urls")),  # later
     # if you still forward root to React dev in dev:
     path("", RedirectView.as_view(url="http://localhost:5173/", permanent=False)),
 ]

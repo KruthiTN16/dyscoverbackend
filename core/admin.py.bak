@@ -26,5 +26,5 @@ class RiskResultAdmin(admin.ModelAdmin):
     list_display = ("assessment","risk_score","risk_level","method","created_at")
 
 @admin.register(ConcernAnalysis)
-class ConcernAnalysisAdmin(admin.ModelAdmin):
-    list_display = ("assessment","sentiment","created_at")
+class ConcernAnalysisAdmin(assessments.models):
+    list_display = ("assessment","sentiment_label","created_at")
