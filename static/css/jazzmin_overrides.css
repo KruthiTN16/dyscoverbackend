@@ -1,0 +1,67 @@
+/* --- LOGO FIX --- */
+.brand-link img {
+    max-height: 42px;
+    filter: none !important;
+}
+
+/* --- NAVBAR STYLING --- */
+.navbar {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+.navbar .nav-link,
+.navbar .navbar-brand,
+.navbar .dropdown-toggle {
+    color: #0f172a !important;
+}
+
+.navbar .nav-link:hover {
+    color: #2563eb !important;
+}
+
+/* --- SIDEBAR STYLING --- */
+.main-sidebar,
+.sidebar-dark-primary {
+    background-color: #1e293b !important; /* deep slate */
+}
+
+.sidebar .nav-link {
+    color: #e2e8f0 !important; /* soft grey */
+}
+
+.sidebar .nav-link.active {
+    background-color: #475569 !important; /* slate active state */
+    color: #ffffff !important;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #334155 !important; /* hover */
+}
+
+/* --- CONTENT AREA --- */
+.content-wrapper {
+    background: #f8fafc !important; /* very light grey */
+}
+
+/* --- CARDS (DASHBOARD) --- */
+.card {
+    background: #ffffff !important;
+    border-radius: 14px !important;
+    border: none !important;
+}
+
+.card-header {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+/* --- BUTTONS --- */
+.btn-primary {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8 !important;
+}

@@ -1,0 +1,44 @@
+{
+  "dest2_weights": {
+    "phon_awareness": 1.1,
+    "letter_naming": 0.97,
+    "auditory_memory": 1.13,
+    "rapid_naming": 1.3,
+    "sound_discrimination": 0.95,
+    "motor_copying": 0.95,
+    "rhyme_detection": 1.32,
+    "visual_memory": 1.15
+  },
+  "bangor_weights": {
+    "sequencing": 0.96,
+    "working_memory": 0.6,
+    "left_right_confusion": 0.68,
+    "digit_span": 1.14,
+    "rapid_naming": 0.67,
+    "phoneme_segmentation": 1.15,
+    "months_forward_backward": 1.02,
+    "word_recall": 0.97,
+    "temporal_order": 0.98
+  },
+  "cldq_weights": {
+    "reading_fluency": 1.12,
+    "spelling_accuracy": 0.97,
+    "comprehension": 1.11,
+    "word_recognition": 0.75,
+    "syntax": 0.69,
+    "vocabulary": 0.94,
+    "writing_coherence": 1.12,
+    "punctuation": 0.71,
+    "attention_academics": 1.14
+  },
+  "numeric_accuracy": 0.9321428571428572,
+  "text_accuracy": 1.0,
+  "fusion_accuracy": 1.0,
+  "files": {
+    "dest2_csv": "./synthetic_outputs/dest2_synthetic.csv",
+    "bangor_csv": "./synthetic_outputs/bangor_synthetic.csv",
+    "cldq_csv": "./synthetic_outputs/cldq_synthetic.csv",
+    "combined_csv": "./synthetic_outputs/combined_dataset.csv",
+    "models_folder": "./synthetic_outputs"
+  }
+}

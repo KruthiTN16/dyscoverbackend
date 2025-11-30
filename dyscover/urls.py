@@ -27,6 +27,7 @@ urlpatterns = [
     path("api/core/", include("core.urls")),
     path("api/students/", include("students.urls")),  # if present
     path("api/assessments/", include("assessments.urls")),  # later
+    path("api/ml/", include("ml_inference.urls")),
     # if you still forward root to React dev in dev:
     path("", RedirectView.as_view(url="http://localhost:5173/", permanent=False)),
 ]

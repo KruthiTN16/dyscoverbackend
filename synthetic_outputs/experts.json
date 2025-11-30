@@ -1,0 +1,23 @@
+[
+    {
+      "id": "exp_bengaluru_1",
+      "name": "Dr. Kavya Rao",
+      "topics": ["Reading Fluency", "Spelling"],
+      "specialties": ["Diagnostic Assessment", "Remediation"],
+      "lat": 12.9716,
+      "lon": 77.5946,
+      "rating": 4.8,
+      "embedding": []
+    },
+    {
+      "id": "exp_chennai_1",
+      "name": "Ms. R. Priya",
+      "topics": ["Writing Coherence", "Spelling"],
+      "specialties": ["Intervention", "Tutoring"],
+      "lat": 13.0827,
+      "lon": 80.2707,
+      "rating": 4.6,
+      "embedding": []
+    }
+  ]
+  

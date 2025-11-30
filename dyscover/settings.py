@@ -45,6 +45,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "jazzmin",  
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -61,6 +62,41 @@ INSTALLED_APPS = [
     'students',
     'ml_inference',
 ]
+JAZZMIN_SETTINGS = {
+    "site_title": "Dyscover Admin",
+    "site_header": "Dyscover Dashboard",
+    "site_brand": "Dyscover",            # text shown next to logo (can be blank "")
+    "site_logo": "img/logo.svg",         # path inside static/
+    "site_logo_small": "img/logo-mini.svg",
+    "site_icon": "img/logo-mini.svg",
+    "welcome_sign": "Welcome to Dyscover Admin",
+    # Add custom CSS file (see step 3)
+    "custom_css": "css/jazzmin_overrides.css",
+}
+
+# (optional) UI tweaks if you use them
+JAZZMIN_UI_TWEAKS = {
+    "theme": "flatly",  # smooth clean base
+    "navbar_fixed": True,
+    "sidebar_fixed": True,
+
+    # COLORS
+    "brand_color": "#2563eb",          # Dyscover blue
+    "accent": "#3b82f6",               # brighter action blue
+    "navbar": "#ffffff",               # white top bar
+    "navbar_text": "#0f172a",          # dark slate text
+    "sidebar": "#1e293b",              # dark slate sidebar
+    "sidebar_text": "#e2e8f0",         # soft grey text
+    "sidebar_hover": "#334155",        # slightly lighter hover
+    "sidebar_active": "#475569",       # active highlight
+    "primary": "#2563eb",
+    "secondary": "#475569",
+    "success": "#16a34a",
+    "info": "#0284c7",
+    "warning": "#f59e0b",
+    "danger": "#dc2626",
+}
+
 
 
 MIDDLEWARE = [
@@ -169,3 +205,10 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
+
+STATIC_URL = "/static/"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",  # <– points to the folder you created
+]
+
