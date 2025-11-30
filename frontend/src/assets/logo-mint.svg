@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 64" fill="none">
+  <g>
+    <rect width="64" height="64" rx="12" fill="#34D399"/>
+    <path d="M18 36c4-6 14-6 18 0 4-6 14-6 18 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g transform="translate(80,14)">
+    <text x="0" y="20" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto" font-size="22" font-weight="700" fill="#0F172A">Dyscover</text>
+    <text x="0" y="38" font-family="Inter, system-ui" font-size="10" fill="#475569">Screen • Tutor • Connect</text>
+  </g>
+</svg>

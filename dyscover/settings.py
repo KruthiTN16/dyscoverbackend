@@ -65,15 +65,41 @@ INSTALLED_APPS = [
 JAZZMIN_SETTINGS = {
     "site_title": "Dyscover Admin",
     "site_header": "Dyscover Dashboard",
-    "site_brand": "Dyscover",            # text shown next to logo (can be blank "")
-    "site_logo": "img/logo.svg",         # path inside static/
-    "site_logo_small": "img/logo-mini.svg",
-    "site_icon": "img/logo-mini.svg",
+    "site_logo": "img/dyscover-logo.png",   # put under static/img/
     "welcome_sign": "Welcome to Dyscover Admin",
-    # Add custom CSS file (see step 3)
-    "custom_css": "css/jazzmin_overrides.css",
+    "copyright": "Dyscover",
+    "search_model": ["accounts.User", "students.Child", "assessments.Assessment"],
+    "show_sidebar": True,
+
+    "topmenu_links": [
+        {"name": "Dashboard", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"app": "accounts"},
+        {"app": "students"},
+        {"app": "assessments"},
+    ],
+
+    "icons": {
+        "accounts.User": "fas fa-user",
+        "students.Child": "fas fa-child",
+        "assessments.Assessment": "fas fa-file-alt",
+        "assessments.RiskResult": "fas fa-exclamation-triangle",
+        "assessments.ConcernAnalysis": "fas fa-brain",
+        "assessments.questionnaire": "fas fa-list",
+    },
+
+    "hide_apps": [],
+    "hide_models": [],
 }
 
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "flatly",
+    "accent": "blue",
+    "navbar_fixed": True,
+    "sidebar_fixed": True,
+}
+
+"""
 # (optional) UI tweaks if you use them
 JAZZMIN_UI_TWEAKS = {
     "theme": "flatly",  # smooth clean base
@@ -97,7 +123,7 @@ JAZZMIN_UI_TWEAKS = {
     "danger": "#dc2626",
 }
 
-
+"""
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
