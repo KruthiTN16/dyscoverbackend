@@ -1,7 +1,7 @@
 // src/App.jsx
 import React from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import Landing from "./pages/Landing";
+import Landing from "./pages/Landing.jsx";
 import ParentDashboard from "./pages/ParentDashboard";
 
 // simple header so you can navigate
