@@ -20,6 +20,13 @@ from django.urls import path, include
 from django.views.generic import RedirectView
 from django.http import HttpResponse
 
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
+
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", lambda r: HttpResponse("Dyscover API root. Visit /admin or /api/"), name="root"),
@@ -28,6 +35,11 @@ urlpatterns = [
     path("api/students/", include("students.urls")),  # if present
     path("api/assessments/", include("assessments.urls")),  # later
     path("api/ml/", include("ml_inference.urls")),
+    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # if you still forward root to React dev in dev:
     path("", RedirectView.as_view(url="http://localhost:5173/", permanent=False)),
+    
+    path("api/ai_tutor/", include("ai_tutor.urls")),
+
 ]

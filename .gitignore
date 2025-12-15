@@ -1,28 +1,25 @@
-echo "
 # Python
 __pycache__/
 *.pyc
 
-# venv
+# Virtual environments
+venv/
 .venv/
-.venv-dyscover/
+.env
 
 # Django
 db.sqlite3
 db.sqlite3-journal
+staticfiles/
 
-# ML artifacts
-ml_inference/artifacts/
+# ML / AI
+chroma_db/
+tmp_audio/
 *.pkl
 *.bin
-*.model
 *.npy
+*.model
 
-# VSCode / IDE
+# IDE
 .vscode/
 .idea/
-
-# Static build
-staticfiles/
-" > .gitignore
-.env

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
 
     # legacy app
     'core',
+    'ai_tutor',
 
     # new modular apps
     'accounts',

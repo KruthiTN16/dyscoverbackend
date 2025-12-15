@@ -160,6 +160,13 @@ for i in range(1, n_parents + 1):
                     kwargs["age"] = ch_age
                 if "grade" in [f.name for f in Child._meta.get_fields()]:
                     kwargs["grade"] = ch_grade
+                if "school" in [f.name for f in Child._meta.get_fields()]:
+                    kwargs["school"] = random.choice([
+                        "Dyscover Public School",
+                        "Green Valley School",
+                        "National Public School",
+                        "St. Mary's School"])
+
                 child = Child.objects.create(**kwargs)
             except Exception:
                 # fallback minimal creation
