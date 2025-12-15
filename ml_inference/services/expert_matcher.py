@@ -1,95 +1,108 @@
-# ml_inference/services/expert_matcher.py
-import math
+import json, math, os
 import numpy as np
-from typing import List, Dict, Optional
+from typing import List, Dict
 
-def _cosine(u: np.ndarray, v: np.ndarray) -> float:
-    try:
-        if u is None or v is None:
-            return 0.0
-        u = np.asarray(u, dtype=float)
-        v = np.asarray(v, dtype=float)
-        if u.size == 0 or v.size == 0:
-            return 0.0
-        num = float(np.dot(u, v))
-        den = float(np.linalg.norm(u) * np.linalg.norm(v))
-        return 0.0 if den == 0 else max(min(num / den, 1.0), -1.0)
-    except Exception:
-        return 0.0
+BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "synthetic_outputs")
+EXPERTS_FILE = os.path.join(BASE, "experts_demo_with_embeddings.json")
+
+# --- helpers ---
+def _cosine_sim(a: np.ndarray, b: np.ndarray) -> float:
+    if a is None or b is None: return 0.0
+    na = np.linalg.norm(a); nb = np.linalg.norm(b)
+    if na == 0 or nb == 0: return 0.0
+    return float(np.dot(a, b) / (na * nb))
 
 def _haversine_km(lat1, lon1, lat2, lon2):
-    # returns distance in km
+    # returns distance in kilometers
     R = 6371.0
-    phi1 = math.radians(lat1)
-    phi2 = math.radians(lat2)
-    dphi = math.radians(lat2 - lat1)
-    dlambda = math.radians(lon2 - lon1)
-    a = math.sin(dphi / 2.0)**2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2.0)**2
+    phi1 = math.radians(lat1); phi2 = math.radians(lat2)
+    dphi = math.radians(lat2 - lat1); dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi/2)**2 + math.cos(phi1)*math.cos(phi2)*math.sin(dlambda/2)**2
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
 
+def load_experts() -> List[Dict]:
+    if not os.path.exists(EXPERTS_FILE):
+        return []
+    with open(EXPERTS_FILE, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+def _normalize_rating(rating: float) -> float:
+    # map 1..5 -> 0..1
+    return max(0.0, min(1.0, (rating - 1.0) / 4.0))
+
 def match_experts(
     experts: List[Dict],
-    embedding: Optional[np.ndarray],
-    topic: Optional[str] = None,
-    location: Optional[Dict] = None,
+    embedding: List[float] = None,
+    topic: str = None,
+    location: Dict = None,
     radius_km: float = 50.0,
     top_k: int = 5
 ) -> List[Dict]:
     """
-    experts: list of dicts with fields:
-      - id, name, specialties (list or csv string), topics (list), lat, lon, rating (optional)
-    embedding: numpy vector or None
-    topic: string (e.g., "Reading Fluency")
-    location: {"lat": float, "lon": float} optional
+    Returns top_k matched experts with combined score and reasoning.
+    :param experts: loaded experts list (from JSON)
+    :param embedding: 1D list or np.array for user concern semantic vector (or None)
+    :param topic: string topic e.g. "Reading Fluency"
+    :param location: {"lat": float, "lon": float} or None
+    :param radius_km: radius for proximity scoring
     """
-
+    emb_vec = None if embedding is None else np.asarray(embedding, dtype=float).reshape(-1)
     scored = []
-    for e in experts:
-        # topic filter (if provided, prefer experts that list the topic)
-        e_topics = e.get("topics") or []
-        topic_score = 1.0 if not topic else (1.0 if topic in e_topics or any(topic.lower() in t.lower() for t in e_topics) else 0.6)
+    for ex in experts:
+        ex_emb = ex.get("embedding")
+        ex_vec = None if ex_emb is None else np.asarray(ex_emb, dtype=float).reshape(-1)
+        # semantic score
+        sem = _cosine_sim(emb_vec, ex_vec) if emb_vec is not None and ex_vec is not None else 0.0
+        sem = max(0.0, (sem + 1.0) / 2.0)  # map -1..1 -> 0..1
 
-        # semantic similarity (embedding)
-        sem = _cosine(np.asarray(embedding) if embedding is not None else np.array([]), np.asarray(e.get("embedding") or []))
-        # if expert has no stored embedding, semantic similarity is lowered
-        if (e.get("embedding") is None) or (isinstance(e.get("embedding"), (list,tuple)) and len(e.get("embedding"))==0):
-            sem = sem * 0.6
+        # topic match boost
+        topic_boost = 0.0
+        if topic:
+            low = topic.lower()
+            # check specialties + tags for topic keywords
+            for s in ex.get("specialties", []):
+                if low in s.lower():
+                    topic_boost = max(topic_boost, 0.35)
+            for t in ex.get("tags", []):
+                if low in t.lower():
+                    topic_boost = max(topic_boost, 0.25)
 
-        # geo distance
-        dist_km = None
-        geo_score = 1.0
-        if location and ("lat" in e) and ("lon" in e):
-            try:
-                dist_km = _haversine_km(location["lat"], location["lon"], float(e["lat"]), float(e["lon"]))
-                # score decays with distance; inside radius -> 1, at 2*radius -> 0.5 etc.
-                geo_score = max(0.0, 1.0 - (dist_km / (radius_km * 2)))
-            except Exception:
-                dist_km = None
-                geo_score = 0.6
+        # proximity
+        distance_km = None
+        proximity_score = 0.0
+        if location and ex.get("lat") is not None and ex.get("lon") is not None:
+            distance_km = _haversine_km(location["lat"], location["lon"], ex["lat"], ex["lon"])
+            proximity_score = max(0.0, 1.0 - (distance_km / float(radius_km)))  # 1 at 0km, 0 at radius_km+
 
-        # combine: weighted: semantic 50%, topic 20%, geo 30% (tunable)
-        combined = (0.5 * (0.5 + 0.5*sem)) + (0.2 * topic_score) + (0.3 * geo_score)
+        # rating normalized
+        rating_score = _normalize_rating(ex.get("rating", 3.0))
+
+        # combined score (tunable weights)
+        combined = (
+            0.55 * sem +          # semantic similarity heavy
+            0.20 * rating_score + # prefer higher rated
+            0.15 * proximity_score + 
+            0.10 * topic_boost
+        )
+
         scored.append({
-            "expert": e,
-            "similarity": float(sem),
-            "topic_score": float(topic_score),
-            "distance_km": float(dist_km) if dist_km is not None else None,
-            "geo_score": float(geo_score),
-            "combined_score": float(combined)
+            "id": ex["id"],
+            "name": ex["name"],
+            "specialties": ex.get("specialties", []),
+            "bio": ex.get("bio"),
+            "rating": ex.get("rating"),
+            "reviews": ex.get("reviews"),
+            "lat": ex.get("lat"),
+            "lon": ex.get("lon"),
+            "distance_km": round(distance_km, 2) if distance_km is not None else None,
+            "semantic": round(sem, 4),
+            "proximity": round(proximity_score, 4),
+            "topic_boost": round(topic_boost, 4),
+            "rating_score": round(rating_score, 4),
+            "combined_score": float(round(combined, 6))
         })
 
-    # sort descending by combined_score
+    # sort and return top_k
     scored_sorted = sorted(scored, key=lambda x: x["combined_score"], reverse=True)
-    top = scored_sorted[:top_k]
-    # format output
-    out = []
-    for s in top:
-        e = s["expert"].copy()
-        e.update({
-            "similarity": s["similarity"],
-            "distance_km": s["distance_km"],
-            "combined_score": s["combined_score"]
-        })
-        out.append(e)
-    return out
+    return scored_sorted[:top_k]
